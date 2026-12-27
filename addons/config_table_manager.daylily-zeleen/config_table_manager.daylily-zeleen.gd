@@ -21,6 +21,14 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_Localize.clean_translations()
+	# Godot 4.8 wraps legacy main screens in a per-plugin dock. Older
+	# versions use a shared container, which must never be freed here.
+	var dock := get_meta(&"_dock") as Node if has_meta(&"_dock") else null
+	# Reparenting into the dock is deferred and may not have happened yet.
+	if is_instance_valid(plugin_control):
+		plugin_control.queue_free()
+	if is_instance_valid(dock) and dock.is_class("EditorDock"):
+		dock.queue_free()
 
 
 func _has_main_screen() -> bool:
